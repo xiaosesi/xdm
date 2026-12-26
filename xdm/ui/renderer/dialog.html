@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<title>XDM</title>
+<style>
+  html,body{margin:0;height:100%}
+  body{font-family:"Microsoft YaHei",system-ui,sans-serif;background:#f6f8fc;color:#0f1b30;display:flex;flex-direction:column}
+  .main{flex:1;padding:22px 24px 8px;overflow:auto}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .head img{width:44px;height:44px}
+  h1{font-size:18px;margin:0}
+  .sub{color:#66748f;font-size:13px;margin-top:2px}
+  .card{background:#fff;border:1px solid #e2e8f2;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.75}
+  .card.ok{border-color:#8fd6bb;background:#f0fbf6}
+  .card.warn{border-color:#f2c48d;background:#fff8ef}
+  .row{display:flex;gap:10px}
+  .row .k{color:#66748f;min-width:78px}
+  .row .v{font-weight:600;word-break:break-all}
+  .mono{font-family:"JetBrains Mono",Consolas,monospace;font-weight:600;word-break:break-all}
+  ol{margin:6px 0 0;padding-left:20px}
+  .msg{font-size:13px;margin-top:12px;min-height:18px;white-space:pre-line}
+  .msg.err{color:#d64545}.msg.ok{color:#0f9d6b}
+  .bar{height:8px;background:#e6ecf5;border-radius:6px;overflow:hidden;margin-top:14px}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,#2f7bed,#1657c4);transition:width .25s}
+  .foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 24px 18px}
+  button{border:none;padding:9px 18px;border-radius:8px;font-weight:600;cursor:pointer;font-size:13.5px;font-family:inherit}
+  .pri{background:linear-gradient(135deg,#2f7bed,#1657c4);color:#fff}
+  .sec{background:#eef3fb;color:#2f5aa8}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  a{color:#2f7bed;cursor:pointer;text-decoration:none}
+</style></head>
+<body>
+  <div class="main" id="main"></div>
+  <div class="foot" id="foot"></div>
+<script src="tauri-shim.js"></script>
+<script src="dialog.js"></script>
+</body></html>

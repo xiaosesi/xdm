@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>XDM 下载助手</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="">
+      <div>
+        <div class="name">XDM 下载助手</div>
+        <div class="status" id="status"><span class="dot"></span><span id="statusText">正在检测 XDM…</span></div>
+      </div>
+    </div>
+    <button class="icon-btn" id="btnSettings" title="设置">⚙</button>
+  </header>
+
+  <section id="mainView">
+    <div class="bar">
+      <div class="bar-title">本页发现的资源 <span id="count" class="count">0</span></div>
+      <div class="bar-actions">
+        <button class="link-btn" id="btnClear" title="清空本页列表">清空</button>
+        <button class="link-btn" id="btnRefresh" title="重新检测">刷新</button>
+      </div>
+    </div>
+    <div id="list" class="list"></div>
+    <div id="empty" class="empty">
+      打开 YouTube / B 站 / 抖音 / X 等视频站的具体视频页，这里会出现「视频页」条目，<br>
+      点发送由 XDM 解析清晰度并下载整段视频。<br>
+      普通网页可在视频上右键 →「用 XDM 下载此媒体」。
+    </div>
+    <div class="foot">
+      <div class="hint" id="hint">资源列表只保存在本机浏览器里</div>
+      <button class="pri" id="btnSendAll" disabled>全部发送</button>
+    </div>
+  </section>
+
+  <section id="settingsView" class="hidden">
+    <div class="field">
+      <label for="inPort">XDM 本地嗅探端口</label>
+      <input id="inPort" type="number" min="1" max="65535" step="1">
+      <div class="sub">默认 37651。若 XDM 通过 XDM_SNIFF_PORT 改了端口，这里填同一个值。</div>
+    </div>
+    <label class="check"><input type="checkbox" id="cbIntercept"><span>接管浏览器自带下载（取消浏览器下载并交给 XDM）</span></label>
+    <label class="check"><input type="checkbox" id="cbSniff"><span>嗅探页面中的视频 / 音频 / 压缩包 / 安装包等资源（视频站页面始终识别为「视频页」）</span></label>
+    <div class="foot">
+      <div class="hint" id="setMsg"></div>
+      <button class="sec" id="btnBack">返回</button>
+      <button class="pri" id="btnSave">保存</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="lib.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

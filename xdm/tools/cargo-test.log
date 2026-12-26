@@ -1,0 +1,38 @@
+   Compiling xdm v5.0.3 (F:\nx\tdm\xdm\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.74s
+     Running unittests src\main.rs (tdm\xdm\src-tauri\target\debug\build\xdm/42b94e259eb29c34\out\xdm-42b94e259eb29c34.exe)
+
+running 30 tests
+test engine::tests::content_range_parsing ... ok
+test engine::tests::content_disposition_prefers_star ... ok
+test engine::tests::sanitize_windows_names ... ok
+test commands::tests::cookie_filter ... ok
+test model::tests::restore_formula ... ok
+test engine::tests::filename_priority ... ok
+test kernel::tests::sha256_known ... ok
+test engine::tests::hf_detection ... ok
+test model::tests::snapshot_uses_camel_case_keys ... ok
+test extension::tests::embedded_files_present ... ok
+test kernel::tests::sums_lookup ... ok
+test model::tests::status_strings ... ok
+test model::tests::threshold_at_splits_into_eight ... ok
+test model::tests::threshold_below_is_single_segment ... ok
+test model::tests::zero_or_unknown_total_single_unbounded ... ok
+test settings::tests::proxy_url ... ok
+test settings::tests::partial_json_fills_defaults ... ok
+test settings::tests::normalize_clamps ... ok
+test settings::tests::defaults_match_spec ... ok
+test settings::tests::system_proxy_parsing ... ok
+test ytdlp::tests::decode_lines ... ok
+test ytdlp::tests::probe_mapping ... ok
+test model::tests::uneven_total_covers_every_byte_once ... ok
+test update::tests::normalize_fills_defaults ... ok
+test ytdlp::tests::video_sites ... ok
+test ytdlp::tests::selectors ... ok
+test ytdlp::tests::units ... ok
+test kernel::tests::extract_from_zip ... ok
+test stats::tests::roundtrip ... ok
+test ytdlp::tests::progress_regex ... ok
+
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

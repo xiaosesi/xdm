@@ -1,0 +1,12 @@
+# 原版分析材料与原始安装包（仅本地研究用，不随仓库分发）
+/analysis-5.0.3/
+/TDM_Fast_*.exe
+
+# Rust 构建产物
+/xdm/src-tauri/target/
+
+# 临时 / 下载残留
+*.tdmpart
+*.tmp
+.DS_Store
+Thumbs.db

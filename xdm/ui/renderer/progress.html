@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>XDM · 下载进度</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI","Microsoft YaHei",Tahoma,sans-serif; font-size: 13px; color: #1a1a1a;
+    background: #f4f5f6; height: 100vh; user-select: none; display: flex; flex-direction: column; overflow: hidden; }
+  .tabs { display: flex; gap: 2px; padding: 8px 12px 0; border-bottom: 1px solid #d4d7da; }
+  .tab { padding: 6px 16px; border: 1px solid transparent; border-bottom: none; border-radius: 5px 5px 0 0;
+    cursor: pointer; color: #555; }
+  .tab.active { background: #fff; border-color: #d4d7da; color: #1565c0; font-weight: 600; }
+  .panel { flex: 1; overflow: auto; padding: 14px 18px; display: flex; flex-direction: column; }
+  .urlline { color: #1565c0; word-break: break-all; margin-bottom: 12px; font-size: 12px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info { display: grid; grid-template-columns: 110px 1fr; gap: 7px 10px; margin-bottom: 8px; }
+  .info .k { color: #333; }
+  .info .v { color: #111; }
+  .info .status { color: #1565c0; font-weight: 600; }
+  .info .err { color: #c62828; font-weight: 600; }
+
+  /* Layer 1: overall progress bar (the big green bar) */
+  .overall { margin: 16px 0 4px; height: 26px; border: 1px solid #9aa0a5; border-radius: 3px; overflow: hidden;
+    background: #e9ecef; position: relative; flex: 0 0 auto; }
+  .overall > i { display: block; height: 100%; width: 0; min-width: 0;
+    background: linear-gradient(180deg, #6fcf6f 0%, #4caf50 45%, #3d9440 100%); transition: width .3s; }
+  .overall > b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-style: normal; font-size: 12px; color: #0a3d0a; font-weight: 600; }
+
+  .blocklabel { text-align: center; color: #666; font-size: 12px; margin: 10px 0 4px; }
+  /* Layer 2: segmented block progress (canvas) */
+  #blocks { width: 100%; height: 26px; border: 1px solid #b7bcc0; border-radius: 2px; background: #fff; display: block; }
+
+  .toolbar2 { display: flex; gap: 10px; align-items: center; margin: 14px 0; }
+  .toolbar2 .spacer { flex: 1; }
+  .pbtn { min-width: 92px; padding: 8px 14px; border: 1px solid #b0b4b8; border-radius: 5px;
+    background: linear-gradient(#fff,#eef0f2); cursor: pointer; font-size: 13px; }
+  .pbtn:hover:not(:disabled) { background: linear-gradient(#fff,#e2e6ea); }
+  .pbtn:disabled { opacity: .45; cursor: default; }
+  .toggle { background: none; border: none; color: #4a7bd0; cursor: pointer; font-size: 13px; }
+
+  /* thread detail table */
+  .threads { border: 1px solid #cfd2d6; border-radius: 3px; overflow: auto; flex: 1; min-height: 120px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead th { position: sticky; top: 0; background: linear-gradient(#fbfbfb,#eef0f2); border-bottom: 1px solid #d0d4d8;
+    border-right: 1px solid #e6e8ea; text-align: left; padding: 5px 8px; color: #444; }
+  tbody tr:nth-child(even) { background: #f5f0f5; }
+  tbody td { padding: 4px 8px; border-right: 1px solid #eee; white-space: nowrap; }
+  .col-n { width: 40px; text-align: center; }
+  .col-dl { width: 130px; }
+  .details-hidden .threads, .details-hidden .blocklabel, .details-hidden #blocks { display: none; }
+</style>
+</head>
+<body class="">
+  <div class="tabs">
+    <div class="tab active" data-tab="status" data-i18n="pg_tab_status">下载状态</div>
+    <div class="tab" data-tab="speed" data-i18n="pg_tab_speed">速度限制</div>
+    <div class="tab" data-tab="done">下载完成选项</div>
+  </div>
+
+  <div class="panel" id="panel">
+    <!-- 下载状态面板 -->
+    <div class="pane" data-pane="status">
+    <div class="urlline" id="url"></div>
+
+    <div class="info">
+      <div class="k"><span data-i18n="pg_status">下载状态</span>：</div><div class="v status" id="stStatus">正在接收数据...</div>
+      <div class="k" data-i18n="pg_size">文件大小</div><div class="v" id="stSize">—</div>
+      <div class="k" data-i18n="pg_done">已经下载</div><div class="v" id="stDone">—</div>
+      <div class="k" data-i18n="pg_speed">传输速度</div><div class="v" id="stSpeed">—</div>
+      <div class="k" data-i18n="pg_eta">剩余时间</div><div class="v" id="stEta">—</div>
+      <div class="k" data-i18n="pg_resume">能否续传</div><div class="v" id="stResume">—</div>
+    </div>
+
+    <div class="overall"><i id="ovBar"></i><b id="ovPct">0%</b></div>
+
+    <div class="blocklabel">各线程的起始位置以及下载进度</div>
+    <canvas id="blocks" width="640" height="26"></canvas>
+
+    <div class="threads">
+      <table>
+        <thead><tr><th class="col-n">N.</th><th class="col-dl">已经下载</th><th data-i18n="pg_info">信息</th></tr></thead>
+        <tbody id="threadBody"></tbody>
+      </table>
+    </div>
+    </div>
+
+    <!-- 速度限制面板 -->
+    <div class="pane" data-pane="speed" style="display:none">
+      <div style="max-width:420px">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333;margin-bottom:14px">
+          <input type="checkbox" id="limitOn"> 启用此任务的速度限制
+        </label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:13px;color:#555">最大速度</span>
+          <input type="number" id="limitVal" min="0" step="50" value="500" style="width:100px;padding:6px 8px;border:1px solid #ccc;border-radius:5px">
+          <select id="limitUnit" style="padding:6px;border:1px solid #ccc;border-radius:5px">
+            <option value="1">KB/s</option>
+            <option value="1024">MB/s</option>
+          </select>
+        </div>
+        <div style="font-size:12px;color:#999;margin-top:10px">限速可避免下载占满带宽。点击下方按钮到「设置」调整全局下载限速。</div>
+        <button class="pbtn" id="limitApply" style="margin-top:16px">打开限速设置</button>
+      </div>
+    </div>
+
+    <!-- 下载完成选项面板 -->
+    <div class="pane" data-pane="done" style="display:none">
+      <div style="max-width:420px">
+        <div style="font-size:13px;color:#333;margin-bottom:12px">此任务下载完成后：</div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333;margin-bottom:10px">
+          <input type="checkbox" id="doneOpenFolder"> 打开所在文件夹
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333;margin-bottom:10px">
+          <input type="checkbox" id="doneOpenFile"> 打开文件
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333;margin-bottom:10px">
+          <input type="checkbox" id="doneClose"> 完成后关闭此窗口
+        </label>
+        <div style="font-size:12px;color:#999;margin-top:8px">这些选项仅对当前任务生效。</div>
+      </div>
+    </div>
+
+    <div class="toolbar2">
+      <button class="toggle" id="toggleDetails">&lt;&lt; 隐藏细节</button>
+      <div class="spacer"></div>
+      <button class="pbtn" id="btnPauseResume" data-i18n="pg_pause">暂停</button>
+      <button class="pbtn" id="btnCancel" data-i18n="pg_cancel">取消</button>
+    </div>
+  </div>
+
+  <script src="tauri-shim.js"></script>
+  <script src="../i18n/zh-CN.js"></script>
+<script src="../i18n/zh-TW.js"></script>
+<script src="../i18n/en.js"></script>
+<script src="../i18n/i18n.js"></script>
+<script src="progress.js"></script>
+</body>
+</html>

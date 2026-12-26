@@ -1,0 +1,2 @@
+1e6c8089600b35b351ba0e00441e0da14e9ad183ec06d435ba16d70f2c2e49fc  release/xdm.exe
+ef3ab1fa9495b27a40deb28f42d740e270f865ccedd1c366be8606f64d9c1135  extension/xdm-chrome-1.1.0.zip

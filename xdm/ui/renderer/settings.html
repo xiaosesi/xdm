@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>选项</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: "Segoe UI","Microsoft YaHei",Tahoma,sans-serif; font-size: 13px; color: #1a1a1a;
+    background: #f4f5f6; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+  .head { padding: 12px 18px 8px; border-bottom: 1px solid #dcdfe2; background: linear-gradient(#fbfbfb,#f0f1f3); }
+  .head h1 { font-size: 16px; font-weight: 600; }
+  .scroll { flex: 1; overflow-y: auto; padding: 14px 18px; }
+  .section { background: #fff; border: 1px solid #e0e3e6; border-radius: 6px; padding: 14px 16px; margin-bottom: 14px; }
+  .section h2 { font-size: 13px; color: #2f7be0; margin-bottom: 12px; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .row:last-child { margin-bottom: 0; }
+  .row label { flex: 0 0 150px; color: #444; }
+  .row .ctrl { flex: 1; display: flex; align-items: center; gap: 10px; }
+  input[type=text], input[type=number], select { padding: 6px 8px; border: 1px solid #b9bcc0; border-radius: 4px;
+    font-size: 13px; background: #fff; }
+  input[type=number] { width: 80px; }
+  input[type=text] { flex: 1; }
+  input[type=range] { flex: 1; }
+  .val { min-width: 54px; text-align: center; font-weight: 600; color: #2f7be0;
+    border: 1px solid #cfd4d8; border-radius: 4px; padding: 4px 6px; background: #f6f9fc; }
+  .hint { font-size: 11px; color: #888; margin-top: 4px; margin-left: 160px; }
+  .browse { padding: 6px 12px; border: 1px solid #b0b4b8; border-radius: 4px; background: linear-gradient(#fff,#eef0f2); cursor: pointer; }
+  .browse:hover { background: linear-gradient(#fff,#e2e6ea); }
+  .chk { display: flex; align-items: center; gap: 8px; }
+  .chk input { width: 16px; height: 16px; }
+  .foot { padding: 12px 18px; border-top: 1px solid #dcdfe2; background: linear-gradient(#f6f7f8,#eef0f2);
+    display: flex; justify-content: flex-end; gap: 10px; }
+  .btn { min-width: 92px; padding: 8px 16px; border: 1px solid #b0b4b8; border-radius: 5px;
+    background: linear-gradient(#fff,#eef0f2); cursor: pointer; font-size: 13px; }
+  .btn:hover { background: linear-gradient(#fff,#e2e6ea); }
+  .btn.primary { border-color: #4a90d9; box-shadow: 0 0 0 1px #4a90d9 inset; font-weight: 600; }
+  .warn { font-size: 11px; color: #c77700; margin-top: 6px; margin-left: 160px; }
+</style>
+</head>
+<body>
+  <div class="head"><h1>选项 / 设置</h1></div>
+  <div class="scroll">
+
+    <div class="section">
+      <h2>下载连接（线程）</h2>
+      <div class="row">
+        <label>默认线程数</label>
+        <div class="ctrl">
+          <input type="range" id="connRange" min="1" max="64" step="1">
+          <span class="val" id="connVal">8</span>
+        </div>
+      </div>
+      <div class="hint">每个下载任务同时使用的连接数。一般 8–16，本软件最高支持 64。线程越多不一定越快，受服务器和网络限制。</div>
+      <div class="row">
+        <label>同时下载任务数</label>
+        <div class="ctrl">
+          <input type="number" id="maxConcurrent" min="1" max="20">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>HuggingFace</h2>
+      <div class="row">
+        <label>无令牌时线程上限</label>
+        <div class="ctrl">
+          <input type="number" id="hfCap" min="0" max="64">
+          <span style="color:#888;font-size:12px;">0 = 不限制</span>
+        </div>
+      </div>
+      <div class="hint">HF 对匿名下载有限流，线程过多易触发 403。建议 4–8；若已填令牌可设为 0 解除限制。</div>
+      <div class="row">
+        <label>Access Token</label>
+        <div class="ctrl">
+          <input type="text" id="hfToken" placeholder="hf_xxxxxxxx（可选，填了额度更高、不易限流）">
+        </div>
+      </div>
+      <div class="warn" id="tokenWarn" style="display:none">已填令牌：下载 HF 时将自动带上 Authorization 头。</div>
+    </div>
+
+    <div class="section">
+      <h2>保存位置</h2>
+      <div class="row">
+        <label>默认下载目录</label>
+        <div class="ctrl">
+          <input type="text" id="defaultDir" readonly>
+          <button class="browse" id="browseDir">浏览…</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>视频平台（YouTube / X / TikTok / Reddit 等）</h2>
+      <div class="row">
+        <label></label>
+        <div class="ctrl chk">
+          <input type="checkbox" id="askQuality">
+          <span>嗅探到视频时弹出清晰度选择（否则自动下最高画质）</span>
+        </div>
+      </div>
+      <div class="hint">支持主流视频网站的在线视频解析下载，自动合并音视频轨，可选择清晰度。</div>
+    </div>
+
+    <div class="section">
+      <h2>速度与行为</h2>
+      <div class="row">
+        <label>全局限速 (KB/s)</label>
+        <div class="ctrl">
+          <input type="number" id="maxRate" min="0">
+          <span style="color:#888;font-size:12px;">0 = 不限速</span>
+        </div>
+      </div>
+      <div class="row">
+        <label></label>
+        <div class="ctrl chk">
+          <input type="checkbox" id="showProgress">
+          <span>开始下载时自动弹出进度窗口</span>
+        </div>
+      </div>
+      <div class="row">
+        <label></label>
+        <div class="ctrl chk">
+          <input type="checkbox" id="autoLaunch">
+          <span>开机自启动（后台待命，浏览器点下载即刻响应，不弹主窗口）</span>
+        </div>
+      </div>
+      <div class="row">
+        <label></label>
+        <div class="ctrl chk">
+          <input type="checkbox" id="usageStats">
+          <span>记录匿名使用统计（只统计次数，不含任何个人信息、文件或网址；默认关闭，仅保存在本机）</span>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <h2>代理设置</h2>
+      <div class="row">
+        <label></label>
+        <div class="ctrl chk">
+          <input type="checkbox" id="proxyEnabled">
+          <span>启用代理（下载和视频解析都走代理）</span>
+        </div>
+      </div>
+      <div class="row">
+        <label>代理类型</label>
+        <div class="ctrl">
+          <select id="proxyType">
+            <option value="http">HTTP</option>
+            <option value="https">HTTPS</option>
+            <option value="socks5">SOCKS5</option>
+            <option value="socks4">SOCKS4</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <label>服务器地址</label>
+        <div class="ctrl">
+          <input type="text" id="proxyHost" placeholder="如 127.0.0.1">
+        </div>
+      </div>
+      <div class="row">
+        <label>端口</label>
+        <div class="ctrl">
+          <input type="number" id="proxyPort" min="1" max="65535" placeholder="如 7890 / 1080">
+        </div>
+      </div>
+      <div class="row">
+        <label>用户名</label>
+        <div class="ctrl">
+          <input type="text" id="proxyUser" placeholder="可选，需认证时填">
+        </div>
+      </div>
+      <div class="row">
+        <label>密码</label>
+        <div class="ctrl">
+          <input type="password" id="proxyPass" placeholder="可选，需认证时填">
+        </div>
+      </div>
+      <div class="warn">常见：Clash 用 HTTP 端口 7890；v2rayN 用混合/SOCKS5 端口 10808。<br>
+      未勾选「启用代理」时，下载、解析内核安装和视频解析会<b>自动跟随 Windows 系统代理</b>（与浏览器一致）；勾选后改用上面对应的自定义代理设置，填本机代理即可加速 HuggingFace / YouTube / GitHub 等。</div>
+    </div>
+
+    <div class="section">
+      <h2>视频 Cookies</h2>
+      <div class="row">
+        <label>读取浏览器</label>
+        <div class="ctrl">
+          <select id="cookieBrowser">
+            <option value="">不使用</option>
+            <option value="chrome">Chrome</option>
+            <option value="edge">Edge</option>
+            <option value="firefox">Firefox</option>
+            <option value="brave">Brave</option>
+            <option value="chromium">Chromium</option>
+          </select>
+        </div>
+      </div>
+      <div class="warn">抖音、B站等部分视频需要登录 Cookies 才能下载。选择你<b>登录过这些网站的浏览器</b>，下载时会自动读取其 Cookies。<br>注意：新版 Chrome / Edge 加密了 Cookies，软件可能无法直接读取，建议从浏览器导出 cookies.txt 后在本页导入；也可以选择 Firefox 直接读取。</div>
+      <div class="row" style="margin-top:12px">
+        <label>YouTube 登录状态</label>
+        <div class="ctrl">
+          <span id="ytState" style="flex:1;color:#666">检测中…</span>
+          <button class="browse" id="ytImport">导入 cookies.txt…</button>
+          <button class="browse" id="ytClear">清除</button>
+        </div>
+      </div>
+      <div class="warn">YouTube 提示「请登录以确认你不是机器人」时，带上登录状态基本都能下载。<br>
+        获取方式：用「Get cookies.txt LOCALLY」等扩展在 youtube.com 导出 cookies.txt，从浏览器导出 cookies.txt 后在本页导入。<br>
+        Cookies 只保存在你自己的电脑上（%APPDATA%\xdm\yt-cookies.txt），不会上传。</div>
+    </div>
+
+    <div class="section">
+      <h2 data-i18n="set_language">界面语言 / Language</h2>
+      <div class="row">
+        <label data-i18n="set_language">界面语言</label>
+        <div class="ctrl">
+          <select id="langSelect">
+            <option value="zh-CN">简体中文</option>
+            <option value="zh-TW">繁體中文</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+      <div class="warn" data-i18n="set_restart_hint">语言更改将在重启后生效</div>
+    </div>
+
+  </div>
+  <div class="foot">
+    <button class="btn" id="reset">恢复默认</button>
+    <button class="btn primary" id="save">保存</button>
+    <button class="btn" id="cancel">取消</button>
+  </div>
+  <script src="tauri-shim.js"></script>
+  <script src="../i18n/zh-CN.js"></script>
+  <script src="../i18n/zh-TW.js"></script>
+  <script src="../i18n/en.js"></script>
+  <script src="../i18n/i18n.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

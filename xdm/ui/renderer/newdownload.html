@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>下载文件信息</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: "Segoe UI","Microsoft YaHei",Tahoma,sans-serif; font-size: 13px; color: #1a1a1a;
+    background: linear-gradient(#faf7f5,#f0efee); user-select: none; overflow: hidden;
+    display: flex; flex-direction: column; }
+  .titlebar { display: flex; align-items: center; gap: 10px; padding: 12px 16px 6px; flex: 0 0 auto; }
+  .titlebar .globe { width: 26px; height: 26px; }
+  .titlebar h1 { font-size: 16px; font-weight: 600; color: #222; }
+  .scroll { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
+  .body { padding: 6px 18px 12px; display: grid; grid-template-columns: 70px 1fr 90px; gap: 12px 14px; align-items: start; }
+  label { text-align: right; color: #444; padding-top: 6px; white-space: nowrap; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  input[type=text], select { width: 100%; padding: 7px 9px; border: 1px solid #b9bcc0; border-radius: 4px;
+    font-size: 13px; background: #fff; }
+  input[readonly] { background: #fff; }
+  .url-box { padding: 9px; min-height: 56px; max-height: 90px; border: 1px solid #b9bcc0; border-radius: 4px; background: #fff;
+    word-break: break-all; overflow-y: auto; color: #222; line-height: 1.4; width: 100%;
+    font-family: "Segoe UI","Microsoft YaHei",sans-serif; font-size: 12px; resize: vertical; }
+  .url-box:focus { outline: none; border-color: #4a90d9; box-shadow: 0 0 0 1px #4a90d9; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row .grow { flex: 1; }
+  .btn-sq { width: 38px; height: 34px; border: 1px solid #b0b4b8; border-radius: 4px; background: linear-gradient(#fff,#eef0f2);
+    cursor: pointer; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  .btn-sq:hover { background: linear-gradient(#fff,#e2e6ea); }
+  .subpath { margin-top: 8px; }
+  .subpath .chk { display: flex; align-items: center; gap: 7px; padding-top: 0; }
+  .subpath .chk label { text-align: left; padding-top: 0; }
+  .subpath-box { margin-top: 8px; padding: 9px; border: 1px solid #cfd2d6; border-radius: 4px; background: #f6f7f8; color: #555; }
+  .filecol { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 4px; }
+  .file-ic { width: 58px; height: 72px; border: 2px solid #c4c8cc; border-radius: 4px; position: relative; background: #fff; }
+  .file-ic::after { content: ""; position: absolute; top: 0; right: 0; border-width: 0 16px 16px 0;
+    border-style: solid; border-color: #e8eaec #faf7f5 ; }
+  .file-size { font-size: 15px; font-weight: 600; color: #333; }
+  .actions { display: flex; justify-content: center; gap: 12px; padding: 10px 18px 14px; flex: 0 0 auto;
+    border-top: 1px solid #e2e0de; background: linear-gradient(#f6f4f2,#efedec); }
+  .abtn { min-width: 130px; padding: 10px 14px; border: 1px solid #b0b4b8; border-radius: 5px;
+    background: linear-gradient(#fff,#eef0f2); cursor: pointer; font-size: 13px; }
+  .abtn:hover { background: linear-gradient(#fff,#e2e6ea); }
+  .abtn.primary { border-color: #4a90d9; box-shadow: 0 0 0 1px #4a90d9 inset; font-weight: 600; }
+  .adv { padding: 0 18px 8px; }
+  .adv summary { cursor: pointer; color: #4a7bd0; font-size: 12px; }
+  .adv textarea { width: 100%; margin-top: 6px; padding: 6px; border: 1px solid #b9bcc0; border-radius: 4px;
+    font-family: Consolas, monospace; font-size: 11px; resize: vertical; }
+  .adv .two { display: flex; gap: 12px; margin-top: 6px; }
+  .adv .two > div { flex: 1; }
+  .adv .two label { text-align: left; display: block; font-size: 11px; color: #666; }
+  .adv .two input { margin-top: 3px; }
+  code { background: #eef1f4; padding: 0 3px; border-radius: 2px; }
+</style>
+</head>
+<body>
+  <div class="titlebar">
+    <svg class="globe" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2f7be0"/><ellipse cx="16" cy="16" rx="6" ry="14" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="2" y1="16" x2="30" y2="16" stroke="#fff" stroke-width="1.5"/><path d="M5 10h22M5 22h22" stroke="#fff" stroke-width="1.2" fill="none"/></svg>
+    <h1>下载文件信息</h1>
+  </div>
+
+  <div class="scroll">
+  <div class="body">
+    <label>URL</label>
+    <div class="field">
+      <textarea id="urlBox" class="url-box" placeholder="粘贴或输入下载地址 (Ctrl+V)"></textarea>
+    </div>
+    <div class="filecol" style="grid-row: span 3;">
+      <div class="file-ic"></div>
+      <div id="fileSize" class="file-size">— GB</div>
+    </div>
+
+    <label>分类</label>
+    <div class="field">
+      <div class="row">
+        <select id="category" class="grow">
+          <option value="常规">常规</option>
+          <option value="视频">视频</option>
+          <option value="音乐">音乐</option>
+          <option value="程序">程序</option>
+          <option value="压缩包">压缩包</option>
+          <option value="文档">文档</option>
+        </select>
+        <button class="btn-sq" id="addCat" title="新增分类">＋</button>
+      </div>
+    </div>
+
+    <label>另存为</label>
+    <div class="field">
+      <div class="row">
+        <input type="text" id="saveAs" class="grow">
+        <button class="btn-sq" id="browse" title="选择保存位置">…</button>
+      </div>
+      <div class="subpath">
+        <div class="chk">
+          <input type="checkbox" id="useCatPath" checked>
+          <label for="useCatPath">让"常规"分类使用该路径</label>
+        </div>
+        <div class="subpath-box" id="dirBox">下载\</div>
+      </div>
+    </div>
+
+    <label>描述</label>
+    <div class="field"><input type="text" id="desc" placeholder=""></div>
+  </div>
+
+  <details class="adv">
+    <summary>高级选项（连接数 / 限速 / 请求头）</summary>
+    <div class="two">
+      <div><label>连接数</label><input type="text" id="conn" value="8"></div>
+      <div><label>限速 (KB/s，0不限)</label><input type="text" id="rate" value="0"></div>
+    </div>
+    <textarea id="headers" rows="2" placeholder="自定义请求头（每行一个）如 Authorization: Bearer hf_xxx"></textarea>
+  </details>
+  </div>
+
+  <div class="actions">
+    <button class="abtn" id="later">稍后下载(L)</button>
+    <button class="abtn primary" id="start">开始下载(S)</button>
+    <button class="abtn" id="cancel">取消</button>
+  </div>
+
+  <!-- 升级解析内核对话框 -->
+  <div id="kernelModal" style="display:none;position:fixed;inset:0;background:rgba(20,25,40,.55);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:12px;padding:24px;width:380px;max-width:90%;box-shadow:0 20px 60px rgba(0,0,0,.35);">
+      <div style="font-size:17px;font-weight:700;color:#1a2b45;margin-bottom:8px;">需要升级解析内核</div>
+      <div id="kernelDesc" style="font-size:13px;color:#66748f;line-height:1.7;margin-bottom:16px;">
+        下载视频需要一次性安装解析组件（yt-dlp + ffmpeg，约 90MB）。升级后即可下载各大平台高清视频。点击「升级」开始，完成后会自动继续下载。
+      </div>
+      <div id="kernelProgWrap" style="display:none;margin-bottom:14px;">
+        <div style="height:10px;background:#eef2f8;border-radius:6px;overflow:hidden;">
+          <div id="kernelBar" style="height:100%;width:0%;background:linear-gradient(90deg,#2f7bed,#1657c4);transition:width .25s;"></div>
+        </div>
+        <div id="kernelMsg" style="font-size:12px;color:#66748f;margin-top:8px;">准备中…</div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;">
+        <button id="kernelCancel" style="background:#eef3fb;color:#2f5aa8;border:none;padding:9px 18px;border-radius:8px;font-weight:600;cursor:pointer;">取消</button>
+        <button id="kernelUpgrade" style="background:linear-gradient(135deg,#2f7bed,#1657c4);color:#fff;border:none;padding:9px 22px;border-radius:8px;font-weight:600;cursor:pointer;">升级</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="tauri-shim.js"></script>
+  <script src="newdownload.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>选择视频质量</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: "Segoe UI","Microsoft YaHei",Tahoma,sans-serif; font-size: 13px; color: #1a1a1a;
+    background: #f4f5f6; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+  .head { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #dcdfe2;
+    background: linear-gradient(#fbfbfb,#f0f1f3); align-items: center; }
+  .thumb { width: 120px; height: 68px; border-radius: 5px; background: #ddd center/cover no-repeat; flex: 0 0 auto; border: 1px solid #ccc; }
+  .meta { flex: 1; min-width: 0; }
+  .meta .t { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta .s { font-size: 12px; color: #777; margin-top: 4px; }
+  .scroll { flex: 1; overflow-y: auto; padding: 10px 14px; }
+  .loading { text-align: center; color: #888; padding: 40px 0; }
+  .qlist { display: flex; flex-direction: column; gap: 6px; }
+  .qitem { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #dfe3e6;
+    border-radius: 6px; cursor: pointer; background: #fff; }
+  .qitem:hover { background: #f2f8ff; border-color: #a9cbef; }
+  .qitem.sel { background: #d6e6fb; border-color: #2f7be0; }
+  .qitem input { width: 16px; height: 16px; }
+  .qmain { flex: 1; }
+  .qmain .q { font-weight: 600; }
+  .qmain .d { font-size: 11px; color: #888; margin-top: 2px; }
+  .qsize { color: #2f7be0; font-weight: 600; }
+  .badge { font-size: 10px; padding: 1px 6px; border-radius: 8px; background: #eef3f9; color: #4a7bd0; margin-left: 6px; }
+  .err { color: #c62828; padding: 20px; text-align: center; }
+  .foot { padding: 12px 16px; border-top: 1px solid #dcdfe2; background: linear-gradient(#f6f7f8,#eef0f2);
+    display: flex; align-items: center; gap: 10px; }
+  .foot .path { flex: 1; font-size: 11px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn { min-width: 92px; padding: 8px 16px; border: 1px solid #b0b4b8; border-radius: 5px;
+    background: linear-gradient(#fff,#eef0f2); cursor: pointer; font-size: 13px; }
+  .btn:hover:not(:disabled) { background: linear-gradient(#fff,#e2e6ea); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.primary { border-color: #4a90d9; box-shadow: 0 0 0 1px #4a90d9 inset; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="thumb" id="thumb"></div>
+    <div class="meta">
+      <div class="t" id="title">正在解析视频…</div>
+      <div class="s" id="sub"></div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="loading" id="loading">正在通过 XDM 解析可用清晰度，请稍候…</div>
+    <div class="qlist" id="qlist" style="display:none"></div>
+    <div class="err" id="err" style="display:none"></div>
+  </div>
+  <div class="foot">
+    <span class="path" id="path"></span>
+    <button class="btn" id="cancel">取消</button>
+    <button class="btn primary" id="download" disabled>下载</button>
+  </div>
+  <script src="tauri-shim.js"></script>
+  <script src="quality.js"></script>
+</body>
+</html>
