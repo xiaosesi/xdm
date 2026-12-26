@@ -2,9 +2,9 @@
 
 > 记录每次推进的内容、决策与验证结果；新的写在最上面。
 
-## 2026-12-26 · 推送 GitHub 仓库 `xiaosesi/xdm`（私有）
+## 2026-12-26 · 推送 GitHub 仓库 `xiaosesi/xdm`（后改为公开）
 
-- 新建私有仓库 https://github.com/xiaosesi/xdm （`main` 分支，初始提交 `930892e`）。
+- 新建仓库 https://github.com/xiaosesi/xdm （`main` 分支，初始提交 `930892e`），同日按用户要求改为**公开**（`PATCH /repos/xiaosesi/xdm {"private":false}`；匿名访问仓库页与 raw README 均 200）。
 - 仓库结构：`xdm/`（Rust 后端 + 前端 + 工具）、`extension/xdm-chrome/`（扩展源码 v1.1.0）、`extension/xdm-chrome-1.1.0.zip`、`release/xdm.exe`（13,266,432 字节 / SHA-256 `1e6c8089…49fc`）+ `release/SHA256SUMS.txt`、`docs/`、根 `README.md`、`.gitignore`；共 72 个文件、约 13.6 MB。
 - 不入库：`analysis-5.0.3/`（原版静态分析包）、`TDM_Fast_5.0.3_x64-portable.exe`（原版安装包）、`xdm/src-tauri/target/`（构建产物），已写入 `.gitignore`。
 - `F:\nx\tdm` 已初始化为 git 仓库并关联 `origin`；推送经系统代理 `127.0.0.1:10808` 完成（直连 GitHub 会被重置）。

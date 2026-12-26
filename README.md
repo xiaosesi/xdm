@@ -43,5 +43,5 @@ HTTP(S) 多线程分段下载、视频站视频页嗅探（YouTube / B 站 / 抖
 
 ## 备注
 
-- 仓库保持**私有**；发布物未做代码签名，Chrome 扩展未上架应用商店。
+- 仓库为**公开**仓库；发布物未做代码签名，Chrome 扩展未上架应用商店。
 - 占位域名 `xdm.9tmk.com` 替换点见 `xdm/README.md`；开发记录见 [`docs/DEVLOG.md`](docs/DEVLOG.md)。
