@@ -25,6 +25,8 @@ HTTP(S) 多线程分段下载、视频站视频页嗅探（YouTube / B 站 / 抖
 
 ## 发布物
 
+**下载（Releases）**：https://github.com/xiaosesi/xdm/releases/tag/v5.0.3 —— `xdm.exe`、`xdm-chrome-1.1.0.zip`、`SHA256SUMS.txt`。
+
 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- |
 | `release/xdm.exe` | 13,266,432 字节 | `1e6c8089600b35b351ba0e00441e0da14e9ad183ec06d435ba16d70f2c2e49fc` |

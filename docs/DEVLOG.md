@@ -2,6 +2,15 @@
 
 > 记录每次推进的内容、决策与验证结果；新的写在最上面。
 
+## 2026-12-26 · 发布 GitHub Release `v5.0.3`
+
+- Release：https://github.com/xiaosesi/xdm/releases/tag/v5.0.3 （id 498088708，tag 指向 `main` `5595ea3`，非 draft / 非 prerelease）。
+- 附件 3 个（均由 GitHub 确认 `state=uploaded`）：
+  - `xdm.exe` — 13,266,432 字节（id 944720630）：`https://github.com/xiaosesi/xdm/releases/download/v5.0.3/xdm.exe`
+  - `xdm-chrome-1.1.0.zip` — 26,766 字节（id 944721168）
+  - `SHA256SUMS.txt` — 179 字节（id 944721229）
+- 验证：从 Release 匿名下载 `xdm.exe`，大小 13,266,432、SHA-256 `1e6c8089600b35b351ba0e00441e0da14e9ad183ec06d435ba16d70f2c2e49fc` 与本地一致；Release 页 HTTP 200；`git ls-remote` 确认 tag `v5.0.3` 存在。
+
 ## 2026-12-26 · 推送 GitHub 仓库 `xiaosesi/xdm`（后改为公开）
 
 - 新建仓库 https://github.com/xiaosesi/xdm （`main` 分支，初始提交 `930892e`），同日按用户要求改为**公开**（`PATCH /repos/xiaosesi/xdm {"private":false}`；匿名访问仓库页与 raw README 均 200）。
